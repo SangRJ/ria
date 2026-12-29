@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.1 (2026-12-30)
+
+R.I.A's sandbox is online at
+[ria-sandbox.onrender.com](https://ria-sandbox.onrender.com): a
+make-believe shop with R.I.A built in, to try it as each kind of person who
+uses it or looks after it.
+
+### Added
+
+- **A link to the sandbox** in the drawer's About, at the top of the README,
+  in the docs and among the package's links on Hex.
+
 ## 0.3.0 (2026-12-30)
 
 The first version on Hex. R.I.A is looked after from its own drawer,

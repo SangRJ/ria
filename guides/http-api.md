@@ -11,6 +11,10 @@ conversations with a person. Use it for a frontend that isn't LiveView
 - `priv/static/ria-client.js` calls the API from a browser or Node, with no
   dependencies (`import { RiaClient } from "ria/client"`).
 
+To see it at work, the sandbox's
+[HTTP API page](https://ria-sandbox.onrender.com/integrate/api) asks R.I.A
+through this API with `ria-client.js`, as a page that isn't LiveView would.
+
 ## Mounting it
 
 `Ria.Plug` compiles when the host has `plug` (every Phoenix app has it).

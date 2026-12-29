@@ -494,6 +494,14 @@ defmodule Ria.Phoenix.DrawerTest do
       assert has_element?(view, "#ria-title", "About R.I.A")
       assert has_element?(view, "#ria-about", "helps you get things done in TestERP")
       assert has_element?(view, "#ria-version", "R.I.A #{Application.spec(:ria, :vsn)}")
+
+      # The sandbox opens beside the system, not in its place.
+      assert has_element?(
+               view,
+               ~s(#ria-sandbox[href="https://ria-sandbox.onrender.com"][target="_blank"][rel="noopener noreferrer"]),
+               "Try R.I.A in its sandbox"
+             )
+
       assert has_element?(view, "#ria-signoff", "Conjured up by SangRogers")
       assert has_element?(view, ~s(#ria-author-github[href="https://github.com/SangRJ"]))
       assert has_element?(view, ~s(#ria-author-email[href="mailto:sangalerogers@gmail.com"]))

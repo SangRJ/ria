@@ -1,6 +1,6 @@
 {
   "name": "ria",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "R.I.A's browser code: the help drawer's hook for a Phoenix host (import { RiaDrawer } from \"ria\") and a client for its HTTP API (import { RiaClient } from \"ria/client\").",
   "private": true,
   "license": "MIT",

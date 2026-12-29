@@ -1,8 +1,9 @@
 defmodule Ria.MixProject do
   use Mix.Project
 
-  @version "0.3.0"
+  @version "0.3.1"
   @source_url "https://github.com/SangRJ/ria"
+  @sandbox_url "https://ria-sandbox.onrender.com"
 
   def project do
     [
@@ -68,7 +69,8 @@ defmodule Ria.MixProject do
       licenses: ["MIT"],
       links: %{
         "GitHub" => @source_url,
-        "Changelog" => "#{@source_url}/blob/main/CHANGELOG.md"
+        "Changelog" => "#{@source_url}/blob/main/CHANGELOG.md",
+        "Sandbox" => @sandbox_url
       },
       files:
         ~w(lib priv guides mix.exs .formatter.exs package.json README.md CHANGELOG.md LICENSE)

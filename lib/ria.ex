@@ -14,6 +14,10 @@ defmodule Ria do
 
   A host implements `Ria.Host`, compiles its articles with
   `Ria.Knowledge`, and calls `ask/4` for each question.
+
+  To see it at work, try [its sandbox](https://ria-sandbox.onrender.com): a
+  make-believe shop with R.I.A built in, where you can be each kind of person
+  who uses it or looks after it.
   """
 
   @default_name "R.I.A"
