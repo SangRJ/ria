@@ -1,0 +1,17 @@
+# Ria's local development model, for free testing on a laptop CPU.
+#
+#   ollama pull qwen3.5:4b
+#   ollama create ria-dev -f priv/ollama/Modelfile
+#
+# The base model is a starting point; the quality runs pick the real one.
+FROM qwen3.5:4b
+
+# Ollama's default context is small and it cuts longer prompts off silently.
+# Ria's prompts (rules, user context, two articles, recent turns) fit in 8K.
+PARAMETER num_ctx 8192
+
+# Help answers should be steady, not creative.
+PARAMETER temperature 0.2
+
+# This file leaves thinking on: Ria switches it off per request by sending
+# "reasoning_effort": "none" to /v1/chat/completions (see the README's speeds).
