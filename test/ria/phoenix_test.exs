@@ -93,6 +93,19 @@ defmodule Ria.PhoenixTest do
       assert MapSet.difference(used, styled) |> Enum.sort() == []
       assert MapSet.difference(styled, used) |> Enum.sort() == []
     end
+
+    test "defines the pastel beige palette with system and explicit light/dark modes" do
+      css = File.read!(@css)
+
+      assert css =~ "--ria-accent: #e7d7c1;"
+      assert css =~ "--ria-on-accent: #261d14;"
+      assert css =~ "--ria-accent-ink: #7a5833;"
+      assert css =~ "@media (prefers-color-scheme: dark)"
+      assert css =~ ~s([data-theme="light"])
+      assert css =~ ~s([data-theme="dark"])
+      assert css =~ "color-scheme: var(--ria-color-scheme);"
+      assert css =~ ".ria-drawer[data-peek]"
+    end
   end
 
   describe "the hook" do

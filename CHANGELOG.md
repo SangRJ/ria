@@ -12,6 +12,16 @@ uses it or looks after it.
 - **A link to the sandbox** in the drawer's About, at the top of the README,
   in the docs and among the package's links on Hex.
 
+### Changed
+
+- **A new look**: the drawer comes in pastel beige, with light and dark
+  modes that follow the system (`prefers-color-scheme`) or the page's
+  `data-theme="light"` / `"dark"` (or a `.dark` class). Every colour is
+  still a `--ria-*` variable; `--ria-on-accent` is the text on the accent.
+- **The floating button tucks against the edge** after 8 seconds unused, or
+  at its small close button, and comes back at a tap. The question box
+  grows as you type.
+
 ## 0.3.0 (2026-12-30)
 
 The first version on Hex. R.I.A is looked after from its own drawer,

@@ -183,9 +183,11 @@ const liveSocket = new LiveSocket("/live", Socket, { hooks: { RiaDrawer } });
 ```css
 @import "../../deps/ria/priv/static/ria.css";
 
-/* The host's colours; again under its dark theme. */
+/* Ships with pastel beige light and dark modes (following prefers-color-scheme
+   or [data-theme] / .dark). Override any --ria-* variable to match your host: */
 :root {
   --ria-accent: var(--color-primary-600);
+  --ria-on-accent: #ffffff;
 }
 ```
 

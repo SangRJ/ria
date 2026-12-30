@@ -37,20 +37,32 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         data-position={@position}
         data-launcher={@launcher}
       >
-        <button
-          :if={@launcher != :never}
-          id="ria-launcher"
-          type="button"
-          class="ria-launcher"
-          aria-controls="ria-panel"
-          aria-expanded={to_string(@open)}
-          title={"Ask #{@name}"}
-          hidden={@open}
-          phx-click="open"
-        >
-          <.icon name={:question} />
-          <span class="ria-launcher-label">Ask {@name}</span>
-        </button>
+        <div :if={@launcher != :never} id="ria-float" class="ria-float" hidden={@open}>
+          <button
+            id="ria-launcher"
+            type="button"
+            class="ria-launcher"
+            aria-controls="ria-panel"
+            aria-expanded={to_string(@open)}
+            title={"Ask #{@name}"}
+            hidden={@open}
+            phx-click="open"
+          >
+            <.icon name={:question} />
+            <span class="ria-launcher-label">Ask {@name}</span>
+          </button>
+          <button
+            id="ria-launcher-hide"
+            type="button"
+            class="ria-launcher-hide"
+            aria-label={"Minimize #{@name}"}
+            title="Minimize to edge"
+            hidden={@open}
+            data-ria-peek-trigger
+          >
+            <.icon name={:x_mark} />
+          </button>
+        </div>
 
         <aside
           id="ria-panel"

@@ -10,6 +10,7 @@
 // the box to type in, then back to what opened it (or the Help button, the element with
 // aria-controls="ria-panel").
 const timeFormat = { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" };
+const defaultPeekDelay = 8000;
 
 // Times come in UTC; show them as the reader's clock does. Only text that differs is
 // changed, so the observer that calls this doesn't call it again forever.
@@ -21,6 +22,18 @@ function localTimes(root) {
     const text = at.toLocaleString([], timeFormat);
     if (el.textContent !== text) el.textContent = text;
   });
+}
+
+// Auto-grow the composer box as the person types, capped so the conversation stays in view.
+function resizeBox(box) {
+  if (!box) return;
+
+  box.style.height = "auto";
+  if (box.value) {
+    box.style.height = `${Math.min(box.scrollHeight, 144)}px`;
+  } else {
+    box.style.removeProperty("height");
+  }
 }
 
 export const RiaDrawer = {
@@ -39,6 +52,9 @@ export const RiaDrawer = {
     this.sendPage();
 
     this.panel = this.el.querySelector("#ria-panel");
+    this.peeking = false;
+    this.peekTimer = null;
+    this.hoveringFloat = false;
     this.atEnd = true;
     this.onScroll = (event) => {
       const { scrollHeight, scrollTop, clientHeight } = event.target;
@@ -51,6 +67,58 @@ export const RiaDrawer = {
     });
     this.observer.observe(this.el, { childList: true, subtree: true, characterData: true });
     localTimes(this.el);
+
+    this.onClick = (event) => {
+      const hideTrigger = event.target.closest?.("[data-ria-peek-trigger]");
+      if (hideTrigger) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.detail === 0) {
+          this.el.querySelector("#ria-launcher")?.focus();
+        } else {
+          hideTrigger.blur?.();
+        }
+        this.hoveringFloat = false;
+        this.setPeek(true);
+        return;
+      }
+
+      if (this.peeking && event.target.closest?.("#ria-launcher")) {
+        event.preventDefault();
+        event.stopPropagation();
+        this.setPeek(false);
+        this.schedulePeek();
+      }
+    };
+    this.el.addEventListener("click", this.onClick, true);
+
+    this.onFloatEnter = (event) => {
+      if (!event.target.closest?.("#ria-float")) return;
+      if (!this.hoveringFloat) {
+        this.hoveringFloat = true;
+        this.clearPeekTimer();
+      }
+    };
+    this.onFloatLeave = (event) => {
+      const floatEl = event.target.closest?.("#ria-float");
+      if (!floatEl) return;
+      if (event.relatedTarget && floatEl.contains(event.relatedTarget)) return;
+      this.hoveringFloat = false;
+      if (!this.peeking) this.schedulePeek();
+    };
+    this.el.addEventListener("pointerover", this.onFloatEnter);
+    this.el.addEventListener("pointerout", this.onFloatLeave);
+    this.el.addEventListener("focusin", this.onFloatEnter);
+    this.el.addEventListener("focusout", this.onFloatLeave);
+
+    this.schedulePeek();
+
+    this.onInput = (event) => {
+      if (event.target.matches?.("textarea[data-ria-enter]")) {
+        resizeBox(event.target);
+      }
+    };
+    this.el.addEventListener("input", this.onInput);
 
     this.onKeydown = (event) => {
       const box = event.target;
@@ -81,6 +149,8 @@ export const RiaDrawer = {
     this.handleEvent("ria:opened", () => {
       const active = document.activeElement;
       this.opener = active && active !== document.body && !this.panel.contains(active) ? active : null;
+      this.hoveringFloat = false;
+      this.setPeek(false);
       this.atEnd = true;
       this.toEnd();
       this.focusBox();
@@ -90,14 +160,19 @@ export const RiaDrawer = {
         ? this.opener
         : document.querySelector('[aria-controls="ria-panel"]:not([hidden])');
       opener?.focus();
+      this.schedulePeek();
     });
     this.handleEvent("ria:asked", () => {
       this.atEnd = true;
-      this.el.querySelector("#ria-question-form")?.reset();
+      const form = this.el.querySelector("#ria-question-form");
+      form?.reset();
+      resizeBox(form?.querySelector("textarea[data-ria-enter]"));
     });
     this.handleEvent("ria:reset", ({ id }) => {
       this.atEnd = true;
-      document.getElementById(id)?.reset();
+      const form = document.getElementById(id);
+      form?.reset();
+      resizeBox(form?.querySelector("textarea[data-ria-enter]"));
     });
     this.handleEvent("ria:download", ({ name, text }) => {
       const url = URL.createObjectURL(new Blob([text], { type: "text/markdown;charset=utf-8" }));
@@ -109,6 +184,70 @@ export const RiaDrawer = {
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
+  },
+
+  updated() {
+    this.panel = this.el.querySelector("#ria-panel");
+    this.syncPeek();
+    if (!this.peeking && this.panel?.hidden && !this.peekTimer) {
+      this.schedulePeek();
+    }
+  },
+
+  peekDelay() {
+    const raw = this.el.dataset?.peekAfter;
+    if (raw === undefined || raw === "") return defaultPeekDelay;
+    if (raw === "never") return null;
+
+    const ms = Number(raw);
+    return Number.isFinite(ms) && ms > 0 ? ms : null;
+  },
+
+  clearPeekTimer() {
+    if (this.peekTimer) {
+      clearTimeout(this.peekTimer);
+      this.peekTimer = null;
+    }
+  },
+
+  schedulePeek() {
+    this.clearPeekTimer();
+    if (this.peeking || this.hoveringFloat || !this.panel?.hidden || !this.el.querySelector("#ria-float")) {
+      return;
+    }
+
+    const delay = this.peekDelay();
+    if (delay === null) return;
+
+    this.peekTimer = setTimeout(() => {
+      this.peekTimer = null;
+      this.setPeek(true);
+    }, delay);
+  },
+
+  setPeek(peeking) {
+    this.peeking = Boolean(peeking);
+    if (this.peeking) this.clearPeekTimer();
+    this.syncPeek();
+  },
+
+  syncPeek() {
+    if (this.peeking) {
+      this.el.setAttribute("data-peek", "");
+    } else {
+      this.el.removeAttribute("data-peek");
+    }
+
+    const launcher = this.el.querySelector("#ria-launcher");
+    if (!launcher) return;
+
+    if (!launcher.dataset.riaTitle) {
+      launcher.dataset.riaTitle = launcher.getAttribute("title") || "";
+    }
+    const base = launcher.dataset.riaTitle;
+    if (base) {
+      launcher.setAttribute("title", this.peeking ? `${base} (tap to expand)` : base);
+    }
   },
 
   // The view showing scrolls in its own body.
@@ -124,7 +263,17 @@ export const RiaDrawer = {
   },
 
   destroyed() {
+    this.clearPeekTimer();
     window.removeEventListener("phx:page-loading-stop", this.sendPage);
+    this.el.removeEventListener("scroll", this.onScroll, true);
+    this.el.removeEventListener("click", this.onClick, true);
+    this.el.removeEventListener("pointerover", this.onFloatEnter);
+    this.el.removeEventListener("pointerout", this.onFloatLeave);
+    this.el.removeEventListener("focusin", this.onFloatEnter);
+    this.el.removeEventListener("focusout", this.onFloatLeave);
+    this.el.removeEventListener("input", this.onInput);
+    this.el.removeEventListener("keydown", this.onKeydown);
+    this.el.removeEventListener("ria:copy", this.onCopy);
     this.observer?.disconnect();
   }
 };
