@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "R.I.A HTTP API",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "description": "Ria's HTTP API (`Ria.Plug`), mounted by the system that runs Ria, at a path of its choosing.\n\nThe person is the one signed in to that system, or the one a signed token names (`Authorization: Bearer`, an HS256 JSON Web Token, `Ria.Token`). Requests that change something are JSON. Errors are `{\"error\": {\"code\", \"message\"}}`, the message in words for the person.\n\nAreas (`settings`, `articles`, `insights`, `security`, `support`) are what the person looks after, checked on every request.",
     "license": {
       "name": "MIT",

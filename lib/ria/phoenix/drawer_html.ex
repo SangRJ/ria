@@ -37,20 +37,32 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         data-position={@position}
         data-launcher={@launcher}
       >
-        <button
-          :if={@launcher != :never}
-          id="ria-launcher"
-          type="button"
-          class="ria-launcher"
-          aria-controls="ria-panel"
-          aria-expanded={to_string(@open)}
-          title={"Ask #{@name}"}
-          hidden={@open}
-          phx-click="open"
-        >
-          <.icon name={:question} />
-          <span class="ria-launcher-label">Ask {@name}</span>
-        </button>
+        <div :if={@launcher != :never} id="ria-float" class="ria-float" hidden={@open}>
+          <button
+            id="ria-launcher"
+            type="button"
+            class="ria-launcher"
+            aria-controls="ria-panel"
+            aria-expanded={to_string(@open)}
+            title={"Ask #{@name}"}
+            hidden={@open}
+            phx-click="open"
+          >
+            <.icon name={:question} />
+            <span class="ria-launcher-label">Ask {@name}</span>
+          </button>
+          <button
+            id="ria-launcher-hide"
+            type="button"
+            class="ria-launcher-hide"
+            aria-label={"Minimize #{@name}"}
+            title="Minimize to edge"
+            hidden={@open}
+            data-ria-peek-trigger
+          >
+            <.icon name={:x_mark} />
+          </button>
+        </div>
 
         <aside
           id="ria-panel"
@@ -443,6 +455,17 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <p :if={@version} id="ria-version" class="ria-label">
               {Ria.default_name()} {@version}
             </p>
+            <p class="ria-label">
+              <a
+                id="ria-sandbox"
+                href={sandbox_url()}
+                class="ria-link"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Try {Ria.default_name()} in its sandbox
+              </a>
+            </p>
           </section>
           <footer id="ria-signoff" class="ria-signoff">
             <p class="ria-signoff-text">Conjured up by SangRogers</p>
@@ -484,6 +507,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       </div>
       """
     end
+
+    # R.I.A's sandbox: a make-believe shop with R.I.A built in, where anyone
+    # can try it as each kind of person.
+    defp sandbox_url, do: "https://ria-sandbox.onrender.com"
 
     defp chat_assigns(assigns), do: Map.take(assigns, @chat_keys)
     defp admin_assigns(assigns), do: Map.take(assigns, AdminHTML.keys())

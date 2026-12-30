@@ -120,15 +120,21 @@ defmodule Ria.Phoenix.DrawerTest do
                ~s(#ria-drawer-root[data-position="bottom_right"][data-launcher="always"])
              )
 
+      assert has_element?(view, "#ria-float")
       assert has_element?(view, ~s(#ria-launcher[aria-controls="ria-panel"]), "Ask R.I.A")
+      assert has_element?(view, ~s(#ria-launcher-hide[data-ria-peek-trigger]))
 
       view |> element("#ria-launcher") |> render_click()
       assert_push_event(view, "ria:opened", %{})
       refute has_element?(view, "#ria-panel[hidden]")
+      assert has_element?(view, "#ria-float[hidden]")
       assert has_element?(view, ~s(#ria-launcher[hidden][aria-expanded="true"]))
+      assert has_element?(view, "#ria-launcher-hide[hidden]")
 
       render_click(view, "close", %{})
+      refute has_element?(view, "#ria-float[hidden]")
       refute has_element?(view, "#ria-launcher[hidden]")
+      refute has_element?(view, "#ria-launcher-hide[hidden]")
     end
 
     test "floats where the settings say, hides on phones, or isn't there at all" do
@@ -139,10 +145,14 @@ defmodule Ria.Phoenix.DrawerTest do
                ~s(#ria-drawer-root[data-position="top_left"][data-launcher="wide"])
              )
 
+      assert has_element?(view, "#ria-float")
       assert has_element?(view, "#ria-launcher")
+      assert has_element?(view, "#ria-launcher-hide")
 
       {view, _html} = mount(scope(settings: %Settings{launcher: :never}))
+      refute has_element?(view, "#ria-float")
       refute has_element?(view, "#ria-launcher")
+      refute has_element?(view, "#ria-launcher-hide")
       assert has_element?(view, "#ria-panel")
     end
   end
@@ -494,6 +504,14 @@ defmodule Ria.Phoenix.DrawerTest do
       assert has_element?(view, "#ria-title", "About R.I.A")
       assert has_element?(view, "#ria-about", "helps you get things done in TestERP")
       assert has_element?(view, "#ria-version", "R.I.A #{Application.spec(:ria, :vsn)}")
+
+      # The sandbox opens beside the system, not in its place.
+      assert has_element?(
+               view,
+               ~s(#ria-sandbox[href="https://ria-sandbox.onrender.com"][target="_blank"][rel="noopener noreferrer"]),
+               "Try R.I.A in its sandbox"
+             )
+
       assert has_element?(view, "#ria-signoff", "Conjured up by SangRogers")
       assert has_element?(view, ~s(#ria-author-github[href="https://github.com/SangRJ"]))
       assert has_element?(view, ~s(#ria-author-email[href="mailto:sangalerogers@gmail.com"]))

@@ -1,5 +1,11 @@
 # R.I.A
 
+**Try it:** [the sandbox](https://ria-sandbox.onrender.com) is a
+make-believe shop with R.I.A built in. Be a cashier, a company's
+administrator or the developer adding it to a system: ask it how to do
+things, write its help articles and change its settings. If nobody has used
+it for a while, its first page takes about a minute to load.
+
 R.I.A (Realtime Intelligent Assistant) is an in-app help assistant; in code
 it is `Ria`. A system plugs it in, and its users can ask
 how to do things in that system: "How do I write off damaged stock?", "Where
@@ -177,9 +183,11 @@ const liveSocket = new LiveSocket("/live", Socket, { hooks: { RiaDrawer } });
 ```css
 @import "../../deps/ria/priv/static/ria.css";
 
-/* The host's colours; again under its dark theme. */
+/* Ships with pastel beige light and dark modes (following prefers-color-scheme
+   or [data-theme] / .dark). Override any --ria-* variable to match your host: */
 :root {
   --ria-accent: var(--color-primary-600);
+  --ria-on-accent: #ffffff;
 }
 ```
 

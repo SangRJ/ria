@@ -19,6 +19,10 @@ asked.
   `test`. It must be green.
 - Tests mirror `lib/` under `test/`. Every change ships with tests.
 - Add a dependency only when code needs it.
+- **The sandbox** (`../ria_sandbox`, live at https://ria-sandbox.onrender.com)
+  is R.I.A's playground. The README, the `Ria` docs, the HTTP API guide, the
+  drawer's About and the package's links point to it: if its address
+  changes, change them all.
 
 ## Invariants
 
